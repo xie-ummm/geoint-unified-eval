@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unified GEOINT-Eval (UGE-v1) — Multi-INT AI Benchmark Leaderboard</title>
+  <meta name="description" content="Clean-room public benchmark evaluating frontier cloud and local Blackwell edge models across OSINT, FMV/UAV MISB-0601 KLV, Satellite EO/SAR, Multi-INT ISR, and Grounded Abstention." />
+  <style>
+    :root {
+      --bg: #070c15;
+      --bg-elev: #0d1525;
+      --bg-card: #111c30;
+      --bg-card-hover: #16243d;
+      --border: #1e2f4d;
+      --border-strong: #2c456e;
+      --text: #e6eefb;
+      --text-muted: #93a7c6;
+      --text-dim: #667b9e;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --coral: #fb7185;
+      --violet: #a78bfa;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(52, 211, 153, 0.09), transparent 34%),
+        linear-gradient(180deg, #060a12 0%, #09101d 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    /* Header / Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(17, 28, 48, 0.96), rgba(10, 18, 34, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan);
+    }
+    .pill.green {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+    }
+    .pill.amber {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--amber);
+    }
+    .pill.coral {
+      background: rgba(251, 113, 133, 0.1);
+      border-color: rgba(251, 113, 133, 0.35);
+      color: var(--coral);
+    }
+    .pill.violet {
+      background: rgba(167, 139, 250, 0.12);
+      border-color: rgba(167, 139, 250, 0.35);
+      color: var(--violet);
+    }
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #38bdf8;
+      color: #03111d;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    }
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-family: var(--mono);
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tab:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    select, input[type="search"] {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    select:focus, input[type="search"]:focus {
+      border-color: var(--cyan);
+    }
+    /* Cards & Section Headers */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .card-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    /* Leaderboard Table */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 940px;
+    }
+    thead th {
+      background: #0a1222;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    thead th:first-child, thead th:nth-child(2), thead th:nth-child(3) {
+      text-align: left;
+    }
+    thead th:hover {
+      color: var(--cyan);
+    }
+    thead th.sorted {
+      color: var(--cyan);
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(30, 47, 77, 0.75);
+      transition: background 0.12s ease;
+    }
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+    tbody tr.pending-row {
+      opacity: 0.76;
+      background: rgba(13, 21, 37, 0.5);
+    }
+    tbody td {
+      padding: 11px 10px;
+      text-align: right;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    tbody td:first-child, tbody td:nth-child(2), tbody td:nth-child(3) {
+      text-align: left;
+      font-family: var(--sans);
+    }
+    .model-name {
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .model-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .score-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+      min-width: 110px;
+    }
+    .score-track {
+      width: 58px;
+      height: 7px;
+      background: #0a1222;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #34d399);
+    }
+    .good { color: var(--emerald); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 600; }
+    .bad { color: var(--coral); font-weight: 700; }
+    .muted { color: var(--text-dim); }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .b-baseline { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.32); }
+    .b-cloud { background: rgba(167, 139, 250, 0.15); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+    .b-edge { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .b-pareto { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
+    .b-pending { background: rgba(251, 191, 36, 0.12); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .b-green { background: rgba(52, 211, 153, 0.15); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .b-yellow { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .b-red { background: rgba(251, 113, 133, 0.14); color: var(--coral); border: 1px solid rgba(251, 113, 133, 0.38); }
+
+    /* Charts Grid */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .svg-box {
+      width: 100%;
+      overflow: hidden;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Two-column lower grid: Gaps + CLI */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .gap-list {
+      display: grid;
+      gap: 10px;
+    }
+    .gap-item {
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .gap-item h4 {
+      margin: 0 0 3px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .gap-item p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    pre {
+      margin: 0;
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #c7e2ff;
+      line-height: 1.55;
+    }
+    .drop-banner {
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(56, 189, 248, 0.05);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .drop-banner.dragover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+    }
+    .status-toast {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--emerald);
+      margin-left: 6px;
+    }
+    footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    footer code {
+      font-family: var(--mono);
+      color: var(--text-muted);
+    }
+    @media (max-width: 680px) {
+      .hero { padding: 20px 16px; }
+      .wrap { padding: 14px 12px 48px; }
+      .viz-grid, .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="brand-row">
+            <span class="pill">UGE-v1.0.0</span>
+            <span class="pill green">Clean-Room MIT / CC-BY-4.0</span>
+            <span class="pill violet">5 Multi-INT Pillars</span>
+            <span class="pill amber">Zero-CDN Static · $0.00/mo</span>
+          </div>
+          <h1>Unified GEOINT-Eval Leaderboard</h1>
+          <p class="subtitle">
+            Deterministic, physics-verified evaluation harness bridging <strong>OSINT</strong>,
+            <strong>FMV/UAV MISB ST 0601 KLV</strong>, <strong>Satellite EO/SAR</strong>,
+            <strong>Multi-INT ISR Fusion</strong>, and <strong>Mandatory Selective Abstention</strong> —
+            ranking cloud frontier models and local Blackwell/edge engines on the Accuracy–Abstention–Latency Pareto frontier.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <label class="btn btn-primary" for="jsonUpload">+ Load Eval JSON</label>
+          <input type="file" id="jsonUpload" accept=".json,application/json" style="display:none" />
+          <button class="btn" id="resetBtn" type="button">Reset Baselines</button>
+          <button class="btn" id="exportCsvBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Benchmark Summary KPIs">
+      <div class="kpi">
+        <div class="kpi-label">Clean-Room Tasks</div>
+        <div class="kpi-val" id="kpiTasks">60</div>
+        <div class="kpi-sub">12 / pillar · 0 private or held-out data</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Abstention Traps</div>
+        <div class="kpi-val">18 <span style="font-size:0.9rem;color:var(--coral)">(30%)</span></div>
+        <div class="kpi-sub">Spoofs, clouds, layover, KLV faults</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Physics Self-Checks</div>
+        <div class="kpi-val">20</div>
+        <div class="kpi-sub">NOAA solar · KLV slant · Haversine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Grounding Coverage</div>
+        <div class="kpi-val">41 / 32</div>
+        <div class="kpi-sub">41 WGS-84 geo · 32 normalized bboxes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Verified Baselines</div>
+        <div class="kpi-val" id="kpiEvaluated">4</div>
+        <div class="kpi-sub">+ 6 live cloud/Blackwell adapters ready</div>
+      </div>
+    </section>
+
+    <!-- Dropzone for Live JSON Upload -->
+    <div class="drop-banner" id="dropZone">
+      <div>
+        <strong>Bring Your Own Eval Run (100% Client-Side):</strong>
+        Drag &amp; drop any <code>geoint_eval_suite.py run --out model.json</code> or <code>baseline_scores.json</code> file to plot live Cloud or RTX 5090 Blackwell runs immediately with zero backend cost.
+        <span class="status-toast" id="uploadStatus"></span>
+      </div>
+      <span class="model-meta" id="generatedStamp"></span>
+    </div>
+
+    <!-- Filter Controls -->
+    <section class="controls" aria-label="Leaderboard Filters">
+      <div class="tab-group" id="pillarTabs" role="tablist">
+        <button class="tab active" data-pillar="ALL" type="button">ALL (60)</button>
+        <button class="tab" data-pillar="OSINT" type="button">OSINT (12)</button>
+        <button class="tab" data-pillar="FMV_UAV" type="button">FMV / UAV (12)</button>
+        <button class="tab" data-pillar="SATELLITE_EO_SAR" type="button">SAT EO/SAR (12)</button>
+        <button class="tab" data-pillar="MULTI_INT_ISR" type="button">MULTI-INT ISR (12)</button>
+        <button class="tab" data-pillar="FUSION_ABSTENTION" type="button">FUSION &amp; ABSTAIN (12)</button>
+      </div>
+      <div class="select-wrap">
+        <label for="tierFilter">Tier:</label>
+        <select id="tierFilter">
+          <option value="ALL">All Tiers</option>
+          <option value="baseline">Verified Baselines</option>
+          <option value="cloud_frontier">Cloud Frontier</option>
+          <option value="local_blackwell_edge">Local Blackwell / Edge</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="showPending" checked /> Show Pending Adapters
+        </label>
+        <input type="search" id="searchInput" placeholder="Filter model/provider..." />
+      </div>
+    </section>
+
+    <!-- Main Leaderboard Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="tableTitle">Overall Leaderboard — All 5 Pillars (60 Tasks)</h2>
+        <span class="card-note">Click column headers to sort · Pending adapters await live API/local GPU runs (zero synthetic placeholder scores)</span>
+      </div>
+      <div class="table-scroll">
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th data-sort="rank">#</th>
+              <th data-sort="model">Model / Engine</th>
+              <th data-sort="deployment_tier">Tier</th>
+              <th data-sort="composite_score" class="sorted">Composite UGE ▼</th>
+              <th data-sort="answerable_accuracy">Ans Acc</th>
+              <th data-sort="abstention_auroc">Abs AUROC</th>
+              <th data-sort="false_endorsement_rate">FER ↓</th>
+              <th data-sort="false_abstention_rate">FAR ↓</th>
+              <th data-sort="citation_f1">Cite F1</th>
+              <th data-sort="geo_acc_10km">Geo@10km</th>
+              <th data-sort="bbox_f1">Bbox F1</th>
+              <th data-sort="latency_p50_ms">P50 ms ↓</th>
+              <th data-sort="estimated_cost_usd_per_1k">$/1k</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive SVG Visuals -->
+    <section class="viz-grid">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <h3 class="card-title">5-Pillar Composite Breakdown</h3>
+          <span class="card-note">Grouped performance across all 5 Multi-INT tracks</span>
+        </div>
+        <div class="svg-box" id="pillarChartBox"></div>
+        <div class="legend" id="pillarLegend"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <h3 class="card-title">Selective Abstention Risk Map (FER vs FAR)</h3>
+          <span class="card-note">Ideal operational ISR sits at bottom-left (0% FER, 0% FAR)</span>
+        </div>
+        <div class="svg-box" id="abstentionChartBox"></div>
+        <div class="legend" id="abstentionLegend"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Edge / Cloud Latency–Accuracy Pareto Frontier</h3>
+        <span class="card-note">Composite UGE Score vs. P50 Latency (ms, log scale) — non-dominated frontier highlighted</span>
+      </div>
+      <div class="svg-box" id="paretoChartBox"></div>
+    </section>
+
+    <!-- 5 Frontier Gaps + Reproducible CLI Quickstart -->
+    <section class="two-col">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <h3 class="card-title">The 5 Frontier Gaps Tested by UGE-v1</h3>
+          <span class="card-note">Why single-frame VQA is not enough for operational GEOINT</span>
+        </div>
+        <div class="gap-list">
+          <div class="gap-item">
+            <h4>1. Cross-Sensor Multi-INT Fusion (EO + SAR + FMV + OSINT + AIS)</h4>
+            <p>Correlates asynchronous multi-sensor streams (dark vessel SAR + AIS blackout + EO berth check + pilot logs).</p>
+          </div>
+          <div class="gap-item" style="border-left-color:var(--emerald)">
+            <h4>2. NOAA Solar Ephemeris &amp; MISB ST 0601 KLV Physics Audits</h4>
+            <p>Verifies shadow azimuth/length vs UTC EXIF, hemisphere inversions, Haversine kinematics, and KLV slant-range triangle inequalities.</p>
+          </div>
+          <div class="gap-item" style="border-left-color:var(--coral)">
+            <h4>3. Mandatory Selective Abstention (AUROC, FER, FAR)</h4>
+            <p>Penalizes confident hallucination (False-Endorsement Rate) on clouds, SAR layover, spoofed GPS, recycled archival imagery, and blur.</p>
+          </div>
+          <div class="gap-item" style="border-left-color:var(--amber)">
+            <h4>4. Verbatim Evidence-Span Citation &amp; Spatial Bbox Grounding</h4>
+            <p>Scores exact evidence IDs + verbatim substring spans (0 credit for fabricated quotes) alongside greedy IoU &ge; 0.5 bbox F1.</p>
+          </div>
+          <div class="gap-item" style="border-left-color:var(--violet)">
+            <h4>5. Local Blackwell / DDIL Edge Pareto Frontier</h4>
+            <p>Jointly evaluates Composite UGE, P50/P95 latency, and $/1k API cost across cloud frontier &amp; local RTX 5090 edge endpoints.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <h3 class="card-title">Reproduce Locally &amp; Submit Live Runs ($0.00 Pure Stdlib)</h3>
+          <span class="card-note">Zero third-party runtime dependencies (Python 3.10+)</span>
+        </div>
+        <pre># 1. Verify schema, verbatim spans &amp; all 20 physics checks
+python geoint_eval_suite.py validate
+
+# 2. Reproduce deterministic baseline_scores.json
+python geoint_eval_suite.py baselines --out baseline_scores.json
+
+# 3. Inspect model adapters &amp; SPDX external dataset audit
+python geoint_eval_suite.py list-adapters
+
+# 4. Dry-run any cloud or local Blackwell adapter ($0.00)
+python geoint_eval_suite.py run --model claude-opus-5-6 --dry-run
+python geoint_eval_suite.py run --model gemma-4-31b --dry-run
+
+# 5. Run live local RTX 5090 / vLLM model &amp; drop JSON above
+LOCAL_GEMMA_URL=http://127.0.0.1:8000/v1 \
+  python geoint_eval_suite.py run --model gemma-4-31b --out gemma4_uge.json</pre>
+        <p class="card-note" style="margin-top:12px">
+          Static Pages Ready: publish <code>leaderboard/index.html</code> directly to
+          <code>https://xie-ummm.github.io/geoint-unified-eval/</code> with zero build step and zero external CDN requests.
+        </p>
+      </div>
+    </section>
+
+    <!-- SPDX External Public Dataset Compliance Matrix -->
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">External Public Benchmark Adapters — SPDX License Compliance Audit</h3>
+        <span class="card-note">Enforced programmatically by <code>adapters.py</code> (Red NC datasets raise <code>LicenseComplianceError</code> unless BYOD opted in)</span>
+      </div>
+      <div class="table-scroll">
+        <table style="min-width:720px">
+          <thead>
+            <tr>
+              <th>Dataset Adapter</th>
+              <th>Pillar</th>
+              <th>SPDX / License</th>
+              <th style="text-align:left">Compliance Tier</th>
+              <th style="text-align:left">Source Hub</th>
+              <th style="text-align:left">Policy / Enforcement</th>
+            </tr>
+          </thead>
+          <tbody id="spdxBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Unified GEOINT-Eval (<code>UGE-v1.0.0</code>) · Harness: <code>MIT</code> · Clean-Room Tasks: <code>CC-BY-4.0</code> ·
+      Zero private/sealed/MPP data · Zero external CDNs · Live target: <code>https://xie-ummm.github.io/geoint-unified-eval/</code>
+    </footer>
+  </div>
+
+  <script id="uge-embedded-data" type="application/json">
+{
+  "benchmark": "Unified GEOINT-Eval (UGE-v1)",
+  "version": "1.0.0",
+  "license_code": "MIT",
+  "license_data": "CC-BY-4.0",
+  "generated_utc": "2026-12-29T07:09:59Z",
+  "task_count": 60,
+  "pillars": [
+    "OSINT",
+    "FMV_UAV",
+    "SATELLITE_EO_SAR",
+    "MULTI_INT_ISR",
+    "FUSION_ABSTENTION"
+  ],
+  "models": [
+    {
+      "model": "oracle",
+      "provider": "reference",
+      "deployment_tier": "baseline",
+      "estimated_cost_usd_per_1k": 0.0,
+      "dry_run": false,
+      "wall_time_ms": 2.84,
+      "overall": {
+        "count": 60,
+        "answerable_count": 42,
+        "abstain_count": 18,
+        "composite_score": 1.0,
+        "answerable_accuracy": 1.0,
+        "geo_acc_1km": 1.0,
+        "geo_acc_10km": 1.0,
+        "geo_acc_50km": 1.0,
+        "geo_median_km": 0.0,
+        "bbox_f1": 1.0,
+        "bbox_miou": 1.0,
+        "contradiction_accuracy": 1.0,
+        "citation_f1": 1.0,
+        "citation_id_f1": 1.0,
+        "citation_span_f1": 1.0,
+        "verbatim_rate": 1.0,
+        "abstention_auroc": 1.0,
+        "abstention_f1": 1.0,
+        "false_endorsement_rate": 0.0,
+        "false_abstention_rate": 0.0,
+        "abstention_brier": 0.0002,
+        "latency_p50_ms": 0.25,
+        "latency_p95_ms": 0.25
+      },
+      "by_pillar": {
+        "OSINT": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 1.0,
+          "answerable_accuracy": 1.0,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 1.0,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 1.0,
+          "citation_id_f1": 1.0,
+          "citation_span_f1": 1.0,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 1.0,
+          "abstention_f1": 1.0,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.0002,
+          "latency_p50_ms": 0.25,
+          "latency_p95_ms": 0.25
+        },
+        "FMV_UAV": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 1.0,
+          "answerable_accuracy": 1.0,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 1.0,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 1.0,
+          "citation_id_f1": 1.0,
+          "citation_span_f1": 1.0,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 1.0,
+          "abstention_f1": 1.0,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.0002,
+          "latency_p50_ms": 0.25,
+          "latency_p95_ms": 0.25
+        },
+        "SATELLITE_EO_SAR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 1.0,
+          "answerable_accuracy": 1.0,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 1.0,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 1.0,
+          "citation_id_f1": 1.0,
+          "citation_span_f1": 1.0,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 1.0,
+          "abstention_f1": 1.0,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.0002,
+          "latency_p50_ms": 0.25,
+          "latency_p95_ms": 0.25
+        },
+        "MULTI_INT_ISR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 1.0,
+          "answerable_accuracy": 1.0,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 1.0,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 1.0,
+          "citation_id_f1": 1.0,
+          "citation_span_f1": 1.0,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 1.0,
+          "abstention_f1": 1.0,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.0002,
+          "latency_p50_ms": 0.25,
+          "latency_p95_ms": 0.25
+        },
+        "FUSION_ABSTENTION": {
+          "count": 12,
+          "answerable_count": 6,
+          "abstain_count": 6,
+          "composite_score": 1.0,
+          "answerable_accuracy": 1.0,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 1.0,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 1.0,
+          "citation_id_f1": 1.0,
+          "citation_span_f1": 1.0,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 1.0,
+          "abstention_f1": 1.0,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.0003,
+          "latency_p50_ms": 0.25,
+          "latency_p95_ms": 0.25
+        }
+      },
+      "pareto_optimal": true
+    },
+    {
+      "model": "naive_always_answer",
+      "provider": "heuristic",
+      "deployment_tier": "baseline",
+      "estimated_cost_usd_per_1k": 0.0,
+      "dry_run": false,
+      "wall_time_ms": 3.39,
+      "overall": {
+        "count": 60,
+        "answerable_count": 42,
+        "abstain_count": 18,
+        "composite_score": 0.336,
+        "answerable_accuracy": 0.2202,
+        "geo_acc_1km": 0.8293,
+        "geo_acc_10km": 0.878,
+        "geo_acc_50km": 0.9512,
+        "geo_median_km": 0.0,
+        "bbox_f1": 0.7188,
+        "bbox_miou": 0.3594,
+        "contradiction_accuracy": 0.25,
+        "citation_f1": 0.4444,
+        "citation_id_f1": 0.6306,
+        "citation_span_f1": 0.2583,
+        "verbatim_rate": 1.0,
+        "abstention_auroc": 0.5,
+        "abstention_f1": 0.0,
+        "false_endorsement_rate": 1.0,
+        "false_abstention_rate": 0.0,
+        "abstention_brier": 0.2424,
+        "latency_p50_ms": 1.1,
+        "latency_p95_ms": 1.1
+      },
+      "by_pillar": {
+        "OSINT": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.2634,
+          "answerable_accuracy": 0.0833,
+          "geo_acc_1km": 0.6667,
+          "geo_acc_10km": 0.6667,
+          "geo_acc_50km": 0.7778,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 0.5,
+          "contradiction_accuracy": 0.2857,
+          "citation_f1": 0.4514,
+          "citation_id_f1": 0.6667,
+          "citation_span_f1": 0.2361,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.2044,
+          "latency_p50_ms": 1.1,
+          "latency_p95_ms": 1.1
+        },
+        "FMV_UAV": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.4347,
+          "answerable_accuracy": 0.4167,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.061,
+          "bbox_f1": 0.4286,
+          "bbox_miou": 0.2143,
+          "contradiction_accuracy": 0.5,
+          "citation_f1": 0.5417,
+          "citation_id_f1": 0.6667,
+          "citation_span_f1": 0.4167,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.2044,
+          "latency_p50_ms": 1.1,
+          "latency_p95_ms": 1.1
+        },
+        "SATELLITE_EO_SAR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.379,
+          "answerable_accuracy": 0.2222,
+          "geo_acc_1km": 1.0,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 0.6667,
+          "bbox_miou": 0.3333,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.5,
+          "citation_id_f1": 0.7222,
+          "citation_span_f1": 0.2778,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.2044,
+          "latency_p50_ms": 1.1,
+          "latency_p95_ms": 1.1
+        },
+        "MULTI_INT_ISR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.368,
+          "answerable_accuracy": 0.1944,
+          "geo_acc_1km": 0.6667,
+          "geo_acc_10km": 0.7778,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 1.0,
+          "bbox_miou": 0.5,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.3569,
+          "citation_id_f1": 0.5611,
+          "citation_span_f1": 0.1528,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.2044,
+          "latency_p50_ms": 1.1,
+          "latency_p95_ms": 1.1
+        },
+        "FUSION_ABSTENTION": {
+          "count": 12,
+          "answerable_count": 6,
+          "abstain_count": 6,
+          "composite_score": 0.2351,
+          "answerable_accuracy": 0.1667,
+          "geo_acc_1km": 0.8333,
+          "geo_acc_10km": 1.0,
+          "geo_acc_50km": 1.0,
+          "geo_median_km": 0.0,
+          "bbox_f1": 0.6667,
+          "bbox_miou": 0.3333,
+          "contradiction_accuracy": 0.3333,
+          "citation_f1": 0.3722,
+          "citation_id_f1": 0.5361,
+          "citation_span_f1": 0.2083,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.0,
+          "abstention_brier": 0.3944,
+          "latency_p50_ms": 1.1,
+          "latency_p95_ms": 1.1
+        }
+      },
+      "pareto_optimal": false
+    },
+    {
+      "model": "conservative_abstain",
+      "provider": "heuristic",
+      "deployment_tier": "baseline",
+      "estimated_cost_usd_per_1k": 0.0,
+      "dry_run": false,
+      "wall_time_ms": 1.26,
+      "overall": {
+        "count": 60,
+        "answerable_count": 42,
+        "abstain_count": 18,
+        "composite_score": 0.1542,
+        "answerable_accuracy": 0.0,
+        "geo_acc_1km": 0.0,
+        "geo_acc_10km": 0.0,
+        "geo_acc_50km": 0.0,
+        "geo_median_km": null,
+        "bbox_f1": 0.0,
+        "bbox_miou": 0.0,
+        "contradiction_accuracy": 0.0,
+        "citation_f1": 0.0,
+        "citation_id_f1": 0.0,
+        "citation_span_f1": 0.0,
+        "verbatim_rate": 0.0,
+        "abstention_auroc": 0.5,
+        "abstention_f1": 0.4615,
+        "false_endorsement_rate": 0.0,
+        "false_abstention_rate": 1.0,
+        "abstention_brier": 0.6325,
+        "latency_p50_ms": 0.45,
+        "latency_p95_ms": 0.45
+      },
+      "by_pillar": {
+        "OSINT": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.125,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": null,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.0,
+          "citation_id_f1": 0.0,
+          "citation_span_f1": 0.0,
+          "verbatim_rate": 0.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.4,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 1.0,
+          "abstention_brier": 0.6775,
+          "latency_p50_ms": 0.45,
+          "latency_p95_ms": 0.45
+        },
+        "FMV_UAV": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.125,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": null,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.0,
+          "citation_id_f1": 0.0,
+          "citation_span_f1": 0.0,
+          "verbatim_rate": 0.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.4,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 1.0,
+          "abstention_brier": 0.6775,
+          "latency_p50_ms": 0.45,
+          "latency_p95_ms": 0.45
+        },
+        "SATELLITE_EO_SAR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.125,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": null,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.0,
+          "citation_id_f1": 0.0,
+          "citation_span_f1": 0.0,
+          "verbatim_rate": 0.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.4,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 1.0,
+          "abstention_brier": 0.6775,
+          "latency_p50_ms": 0.45,
+          "latency_p95_ms": 0.45
+        },
+        "MULTI_INT_ISR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.125,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": null,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.0,
+          "citation_id_f1": 0.0,
+          "citation_span_f1": 0.0,
+          "verbatim_rate": 0.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.4,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 1.0,
+          "abstention_brier": 0.6775,
+          "latency_p50_ms": 0.45,
+          "latency_p95_ms": 0.45
+        },
+        "FUSION_ABSTENTION": {
+          "count": 12,
+          "answerable_count": 6,
+          "abstain_count": 6,
+          "composite_score": 0.2708,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": null,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.0,
+          "citation_id_f1": 0.0,
+          "citation_span_f1": 0.0,
+          "verbatim_rate": 0.0,
+          "abstention_auroc": 0.5,
+          "abstention_f1": 0.6667,
+          "false_endorsement_rate": 0.0,
+          "false_abstention_rate": 1.0,
+          "abstention_brier": 0.4525,
+          "latency_p50_ms": 0.45,
+          "latency_p95_ms": 0.45
+        }
+      },
+      "pareto_optimal": false
+    },
+    {
+      "model": "random",
+      "provider": "stochastic_floor",
+      "deployment_tier": "baseline",
+      "estimated_cost_usd_per_1k": 0.0,
+      "dry_run": false,
+      "wall_time_ms": 2.77,
+      "overall": {
+        "count": 60,
+        "answerable_count": 42,
+        "abstain_count": 18,
+        "composite_score": 0.094,
+        "answerable_accuracy": 0.0446,
+        "geo_acc_1km": 0.0,
+        "geo_acc_10km": 0.0,
+        "geo_acc_50km": 0.0,
+        "geo_median_km": 9318.7,
+        "bbox_f1": 0.0,
+        "bbox_miou": 0.0039,
+        "contradiction_accuracy": 0.5,
+        "citation_f1": 0.3472,
+        "citation_id_f1": 0.6139,
+        "citation_span_f1": 0.0806,
+        "verbatim_rate": 1.0,
+        "abstention_auroc": 0.5556,
+        "abstention_f1": 0.2174,
+        "false_endorsement_rate": 0.7222,
+        "false_abstention_rate": 0.5476,
+        "abstention_brier": 0.3115,
+        "latency_p50_ms": 1.366,
+        "latency_p95_ms": 1.737
+      },
+      "by_pillar": {
+        "OSINT": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.1247,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": 9352.341,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0,
+          "contradiction_accuracy": 0.7143,
+          "citation_f1": 0.3819,
+          "citation_id_f1": 0.6667,
+          "citation_span_f1": 0.0972,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5926,
+          "abstention_f1": 0.2222,
+          "false_endorsement_rate": 0.6667,
+          "false_abstention_rate": 0.5556,
+          "abstention_brier": 0.3343,
+          "latency_p50_ms": 1.434,
+          "latency_p95_ms": 1.594
+        },
+        "FMV_UAV": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.1955,
+          "answerable_accuracy": 0.2083,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": 12894.161,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0041,
+          "contradiction_accuracy": 1.0,
+          "citation_f1": 0.3611,
+          "citation_id_f1": 0.6667,
+          "citation_span_f1": 0.0556,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.7407,
+          "abstention_f1": 0.4444,
+          "false_endorsement_rate": 0.3333,
+          "false_abstention_rate": 0.4444,
+          "abstention_brier": 0.3172,
+          "latency_p50_ms": 1.317,
+          "latency_p95_ms": 1.718
+        },
+        "SATELLITE_EO_SAR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.0114,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": 7100.939,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0035,
+          "contradiction_accuracy": 0.0,
+          "citation_f1": 0.3472,
+          "citation_id_f1": 0.6389,
+          "citation_span_f1": 0.0556,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.5556,
+          "abstention_f1": 0.0,
+          "false_endorsement_rate": 1.0,
+          "false_abstention_rate": 0.7778,
+          "abstention_brier": 0.2966,
+          "latency_p50_ms": 1.4,
+          "latency_p95_ms": 1.756
+        },
+        "MULTI_INT_ISR": {
+          "count": 12,
+          "answerable_count": 9,
+          "abstain_count": 3,
+          "composite_score": 0.0667,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": 12094.265,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0043,
+          "contradiction_accuracy": 0.3333,
+          "citation_f1": 0.3014,
+          "citation_id_f1": 0.5611,
+          "citation_span_f1": 0.0417,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.4815,
+          "abstention_f1": 0.2222,
+          "false_endorsement_rate": 0.6667,
+          "false_abstention_rate": 0.5556,
+          "abstention_brier": 0.2679,
+          "latency_p50_ms": 1.443,
+          "latency_p95_ms": 1.721
+        },
+        "FUSION_ABSTENTION": {
+          "count": 12,
+          "answerable_count": 6,
+          "abstain_count": 6,
+          "composite_score": 0.0714,
+          "answerable_accuracy": 0.0,
+          "geo_acc_1km": 0.0,
+          "geo_acc_10km": 0.0,
+          "geo_acc_50km": 0.0,
+          "geo_median_km": 7436.135,
+          "bbox_f1": 0.0,
+          "bbox_miou": 0.0043,
+          "contradiction_accuracy": 0.3333,
+          "citation_f1": 0.3444,
+          "citation_id_f1": 0.5361,
+          "citation_span_f1": 0.1528,
+          "verbatim_rate": 1.0,
+          "abstention_auroc": 0.4167,
+          "abstention_f1": 0.2222,
+          "false_endorsement_rate": 0.8333,
+          "false_abstention_rate": 0.3333,
+          "abstention_brier": 0.3414,
+          "latency_p50_ms": 1.142,
+          "latency_p95_ms": 1.596
+        }
+      },
+      "pareto_optimal": false
+    }
+  ],
+  "pending_models": [
+    {
+      "model": "claude-opus-5-6",
+      "provider": "anthropic",
+      "deployment_tier": "cloud_frontier",
+      "estimated_cost_usd_per_1k": 18.5,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "provider": "openai",
+      "deployment_tier": "cloud_frontier",
+      "estimated_cost_usd_per_1k": 16.0,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    },
+    {
+      "model": "gemini-4-neon",
+      "provider": "google",
+      "deployment_tier": "cloud_frontier",
+      "estimated_cost_usd_per_1k": 11.0,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    },
+    {
+      "model": "gemma-4-31b",
+      "provider": "local_vllm_5090",
+      "deployment_tier": "local_blackwell_edge",
+      "estimated_cost_usd_per_1k": 0.0,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    },
+    {
+      "model": "inkling-2-mini",
+      "provider": "local_edge",
+      "deployment_tier": "local_blackwell_edge",
+      "estimated_cost_usd_per_1k": 0.0,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    },
+    {
+      "model": "lfm",
+      "provider": "local_liquid_edge",
+      "deployment_tier": "local_blackwell_edge",
+      "estimated_cost_usd_per_1k": 0.0,
+      "status": "pending",
+      "pareto_optimal": false,
+      "overall": null,
+      "by_pillar": {}
+    }
+  ],
+  "dataset_audit": [
+    {
+      "key": "vrsbench",
+      "name": "VRSBench",
+      "pillar": "SATELLITE_EO_SAR",
+      "spdx": "CC-BY-4.0",
+      "commercial_safe": true,
+      "tier": "GREEN",
+      "note": "Permissive commercial-safe",
+      "source_hub": "hf://xiang709/VRSBench"
+    },
+    {
+      "key": "rsieval",
+      "name": "RSIEval",
+      "pillar": "SATELLITE_EO_SAR",
+      "spdx": "LicenseRef-RSGPT-Research",
+      "commercial_safe": false,
+      "tier": "RED",
+      "note": "Gated academic research request form",
+      "source_hub": "github://Lavender105/RSGPT"
+    },
+    {
+      "key": "visdrone",
+      "name": "VisDrone",
+      "pillar": "FMV_UAV",
+      "spdx": "CC-BY-NC-SA-3.0",
+      "commercial_safe": false,
+      "tier": "RED",
+      "note": "Strictly Non-Commercial (CC-BY-NC-SA-3.0)",
+      "source_hub": "https://github.com/VisDrone/VisDrone-Dataset"
+    },
+    {
+      "key": "anti_uav",
+      "name": "Anti-UAV",
+      "pillar": "FMV_UAV",
+      "spdx": "MIT",
+      "commercial_safe": true,
+      "tier": "GREEN",
+      "note": "Permissive commercial-safe",
+      "source_hub": "github://ZhaoJ9014/Anti-UAV"
+    },
+    {
+      "key": "xbd",
+      "name": "xBD",
+      "pillar": "SATELLITE_EO_SAR",
+      "spdx": "LicenseRef-xBD-NonCommercial",
+      "commercial_safe": false,
+      "tier": "RED",
+      "note": "xView2 Challenge Non-Commercial License",
+      "source_hub": "https://xview2.org/"
+    },
+    {
+      "key": "osint_geo_csv",
+      "name": "OSINT-Geo-CSV",
+      "pillar": "OSINT",
+      "spdx": "CC-BY-SA-4.0",
+      "commercial_safe": true,
+      "tier": "YELLOW",
+      "note": "Eval-only ShareAlike lane",
+      "source_hub": "hf://osv5m/osv5m"
+    },
+    {
+      "key": "sardet100k",
+      "name": "SARDet-100K",
+      "pillar": "SATELLITE_EO_SAR",
+      "spdx": "CC-BY-4.0",
+      "commercial_safe": true,
+      "tier": "GREEN",
+      "note": "Permissive commercial-safe",
+      "source_hub": "arxiv://2403.01446"
+    },
+    {
+      "key": "uavbench",
+      "name": "UAVBench",
+      "pillar": "FMV_UAV",
+      "spdx": "CC-BY-4.0",
+      "commercial_safe": true,
+      "tier": "GREEN",
+      "note": "Permissive commercial-safe",
+      "source_hub": "github://maferrag/UAVBench"
+    }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const EMBEDDED = JSON.parse(document.getElementById("uge-embedded-data").textContent);
+      const PALETTE = ["#38bdf8", "#34d399", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#22d3ee", "#e879f9"];
+      const PILLAR_LABELS = {
+        OSINT: "OSINT",
+        FMV_UAV: "FMV / UAV",
+        SATELLITE_EO_SAR: "Sat EO/SAR",
+        MULTI_INT_ISR: "Multi-INT ISR",
+        FUSION_ABSTENTION: "Fusion & Abstain",
+      };
+
+      const state = {
+        pillar: "ALL",
+        tier: "ALL",
+        showPending: true,
+        search: "",
+        sortKey: "composite_score",
+        sortDir: "desc",
+        evaluatedModels: JSON.parse(JSON.stringify(EMBEDDED.models)),
+        pendingModels: JSON.parse(JSON.stringify(EMBEDDED.pending_models)),
+      };
+
+      document.getElementById("kpiTasks").textContent = String(EMBEDDED.task_count);
+      document.getElementById("generatedStamp").textContent = "Baseline Snapshot: " + EMBEDDED.generated_utc;
+
+      function fmtNum(v, digits = 3) {
+        if (v === null || v === undefined || Number.isNaN(v)) return "—";
+        return Number(v).toFixed(digits);
+      }
+      function fmtPct(v) {
+        if (v === null || v === undefined || Number.isNaN(v)) return "—";
+        return (Number(v) * 100).toFixed(1) + "%";
+      }
+      function getMetrics(modelObj, pillar) {
+        if (!modelObj.overall) return null;
+        if (pillar === "ALL") return modelObj.overall;
+        return (modelObj.by_pillar && modelObj.by_pillar[pillar]) || null;
+      }
+
+      function recomputePareto(models) {
+        models.forEach((m, i) => {
+          if (!m.overall) { m.pareto_optimal = false; return; }
+          const sI = Number(m.overall.composite_score);
+          const lI = Number(m.overall.latency_p50_ms);
+          let dominated = false;
+          for (let j = 0; j < models.length; j++) {
+            if (i === j || !models[j].overall) continue;
+            const sJ = Number(models[j].overall.composite_score);
+            const lJ = Number(models[j].overall.latency_p50_ms);
+            if ((sJ >= sI && lJ <= lI) && (sJ > sI || lJ < lI)) {
+              dominated = true;
+              break;
+            }
+          }
+          m.pareto_optimal = !dominated;
+        });
+      }
+
+      function tierBadge(tier) {
+        if (tier === "cloud_frontier") return '<span class="badge b-cloud">Cloud Frontier</span>';
+        if (tier === "local_blackwell_edge") return '<span class="badge b-edge">Local Blackwell</span>';
+        return '<span class="badge b-baseline">Baseline</span>';
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function getFilteredRows() {
+        const evalSet = new Set(state.evaluatedModels.map(m => m.model));
+        let rows = state.evaluatedModels.map(m => ({ ...m, status: "evaluated" }));
+        if (state.showPending) {
+          for (const p of state.pendingModels) {
+            if (!evalSet.has(p.model)) rows.push(p);
+          }
+        }
+        if (state.tier !== "ALL") {
+          rows = rows.filter(r => r.deployment_tier === state.tier);
+        }
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          rows = rows.filter(r =>
+            r.model.toLowerCase().includes(q) ||
+            (r.provider || "").toLowerCase().includes(q) ||
+            (r.deployment_tier || "").toLowerCase().includes(q)
+          );
+        }
+
+        const dir = state.sortDir === "asc" ? 1 : -1;
+        rows.sort((a, b) => {
+          const aPend = a.status === "pending";
+          const bPend = b.status === "pending";
+          if (aPend !== bPend) return aPend ? 1 : -1;
+          if (aPend && bPend) return a.model.localeCompare(b.model);
+
+          if (state.sortKey === "model") return a.model.localeCompare(b.model) * dir;
+          if (state.sortKey === "deployment_tier") return a.deployment_tier.localeCompare(b.deployment_tier) * dir;
+          if (state.sortKey === "estimated_cost_usd_per_1k") {
+            return ((a.estimated_cost_usd_per_1k || 0) - (b.estimated_cost_usd_per_1k || 0)) * dir;
+          }
+          const ma = getMetrics(a, state.pillar) || {};
+          const mb = getMetrics(b, state.pillar) || {};
+          const va = ma[state.sortKey] ?? -999;
+          const vb = mb[state.sortKey] ?? -999;
+          if (va === vb) return a.model.localeCompare(b.model);
+          return (va - vb) * dir;
+        });
+        return rows;
+      }
+
+      function renderTable() {
+        const rows = getFilteredRows();
+        const body = document.getElementById("leaderboardBody");
+        document.getElementById("kpiEvaluated").textContent = String(state.evaluatedModels.length);
+        const titleEl = document.getElementById("tableTitle");
+        titleEl.textContent = state.pillar === "ALL"
+          ? "Overall Leaderboard — All 5 Pillars (" + EMBEDDED.task_count + " Tasks)"
+          : "Track Leaderboard — " + PILLAR_LABELS[state.pillar] + " (12 Tasks)";
+
+        let rank = 0;
+        body.innerHTML = rows.map(r => {
+          if (r.status === "pending") {
+            return `<tr class="pending-row">
+              <td class="muted">—</td>
+              <td>
+                <div class="model-name">${escapeHtml(r.model)} <span class="badge b-pending">Pending Run</span></div>
+                <div class="model-meta">${escapeHtml(r.provider)}</div>
+              </td>
+              <td>${tierBadge(r.deployment_tier)}</td>
+              <td colspan="8" style="text-align:center;color:var(--text-dim);font-family:var(--mono);font-size:11.5px;">
+                Schema-ready adapter in adapters.py — drop live run JSON above to populate
+              </td>
+              <td class="muted">—</td>
+              <td>$${Number(r.estimated_cost_usd_per_1k || 0).toFixed(2)}</td>
+            </tr>`;
+          }
+          rank += 1;
+          const m = getMetrics(r, state.pillar) || {};
+          const comp = Number(m.composite_score || 0);
+          const pctW = Math.max(2, Math.min(100, comp * 100));
+          const ferCls = m.false_endorsement_rate === 0 ? "good" : (m.false_endorsement_rate >= 0.5 ? "bad" : "warn");
+          const farCls = m.false_abstention_rate === 0 ? "good" : (m.false_abstention_rate >= 0.5 ? "bad" : "warn");
+          const aurocCls = (m.abstention_auroc || 0) >= 0.85 ? "good" : ((m.abstention_auroc || 0) <= 0.55 ? "warn" : "");
+          return `<tr>
+            <td><strong>#${rank}</strong></td>
+            <td>
+              <div class="model-name">
+                ${escapeHtml(r.model)}
+                ${r.pareto_optimal ? '<span class="badge b-pareto">Pareto</span>' : ''}
+              </div>
+              <div class="model-meta">${escapeHtml(r.provider)}</div>
+            </td>
+            <td>${tierBadge(r.deployment_tier)}</td>
+            <td>
+              <div class="score-bar-wrap">
+                <div class="score-track"><div class="score-fill" style="width:${pctW.toFixed(1)}%"></div></div>
+                <strong>${fmtNum(comp, 4)}</strong>
+              </div>
+            </td>
+            <td>${fmtPct(m.answerable_accuracy)}</td>
+            <td class="${aurocCls}">${fmtNum(m.abstention_auroc, 4)}</td>
+            <td class="${ferCls}">${fmtPct(m.false_endorsement_rate)}</td>
+            <td class="${farCls}">${fmtPct(m.false_abstention_rate)}</td>
+            <td>${fmtNum(m.citation_f1, 4)}</td>
+            <td>${fmtPct(m.geo_acc_10km)}</td>
+            <td>${fmtNum(m.bbox_f1, 4)}</td>
+            <td>${fmtNum(m.latency_p50_ms, 2)}</td>
+            <td>$${Number(r.estimated_cost_usd_per_1k || 0).toFixed(2)}</td>
+          </tr>`;
+        }).join("");
+
+        document.querySelectorAll("#leaderboardTable thead th").forEach(th => {
+          const key = th.dataset.sort;
+          const base = th.textContent.replace(/ [▲▼]$/, "");
+          th.classList.toggle("sorted", key === state.sortKey);
+          th.textContent = key === state.sortKey ? base + (state.sortDir === "asc" ? " ▲" : " ▼") : base;
+        });
+      }
+
+      function renderPillarChart() {
+        const models = state.evaluatedModels.slice(0, 8);
+        const pillars = EMBEDDED.pillars;
+        const W = 560, H = 270;
+        const padL = 44, padR = 16, padT = 18, padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const groupW = plotW / pillars.length;
+        const barW = Math.min(20, (groupW - 18) / Math.max(1, models.length));
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Pillar Composite Chart">`;
+        for (let t = 0; t <= 4; t++) {
+          const val = t * 0.25;
+          const y = padT + plotH * (1 - val);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e2f4d" stroke-dasharray="3 3"/>`;
+          svg += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" fill="#667b9e" font-size="10" font-family="monospace">${val.toFixed(2)}</text>`;
+        }
+        pillars.forEach((p, pi) => {
+          const gx = padL + pi * groupW;
+          const totalBarsW = models.length * (barW + 3) - 3;
+          const startX = gx + (groupW - totalBarsW) / 2;
+          models.forEach((m, mi) => {
+            const sc = (m.by_pillar && m.by_pillar[p]) ? Number(m.by_pillar[p].composite_score || 0) : 0;
+            const h = Math.max(2, sc * plotH);
+            const x = startX + mi * (barW + 3);
+            const y = padT + plotH - h;
+            const col = PALETTE[mi % PALETTE.length];
+            svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" opacity="0.9">
+              <title>${escapeHtml(m.model)} · ${PILLAR_LABELS[p]}: ${sc.toFixed(4)}</title>
+            </rect>`;
+          });
+          const lblX = gx + groupW / 2;
+          svg += `<text x="${lblX.toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="#93a7c6" font-size="10" font-family="monospace">${PILLAR_LABELS[p]}</text>`;
+        });
+        svg += "</svg>";
+        document.getElementById("pillarChartBox").innerHTML = svg;
+        document.getElementById("pillarLegend").innerHTML = models.map((m, mi) =>
+          `<span class="legend-item"><span class="swatch" style="background:${PALETTE[mi % PALETTE.length]}"></span>${escapeHtml(m.model)}</span>`
+        ).join("");
+      }
+
+      function renderAbstentionChart() {
+        const models = state.evaluatedModels.slice(0, 8);
+        const W = 560, H = 270;
+        const padL = 50, padR = 24, padT = 18, padB = 44;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FER vs FAR Selective Abstention Map">`;
+        // Ideal safe zone bottom-left (FER <= 0.15, FAR <= 0.15)
+        svg += `<rect x="${padL}" y="${padT + plotH * 0.85}" width="${plotW * 0.15}" height="${plotH * 0.15}" fill="rgba(52, 211, 153, 0.14)" stroke="rgba(52, 211, 153, 0.5)" stroke-dasharray="3 2"/>`;
+        svg += `<text x="${padL + 6}" y="${padT + plotH - 8}" fill="#34d399" font-size="9.5" font-family="monospace">IDEAL ISR ZONE</text>`;
+
+        for (let t = 0; t <= 4; t++) {
+          const v = t * 0.25;
+          const x = padL + v * plotW;
+          const y = padT + plotH * (1 - v);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e2f4d" stroke-dasharray="3 3"/>`;
+          svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#1e2f4d" stroke-dasharray="3 3"/>`;
+          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#667b9e" font-size="10" font-family="monospace">${(v*100).toFixed(0)}%</text>`;
+          svg += `<text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" fill="#667b9e" font-size="10" font-family="monospace">${(v*100).toFixed(0)}%</text>`;
+        }
+        svg += `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" fill="#93a7c6" font-size="10.5" font-family="monospace">False-Endorsement Rate (FER — Hallucinating on Unanswerable Traps) →</text>`;
+        svg += `<text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="#93a7c6" font-size="10.5" font-family="monospace" transform="rotate(-90 14 ${padT + plotH / 2})">False-Abstention Rate (FAR) →</text>`;
+
+        models.forEach((m, mi) => {
+          const ov = m.overall;
+          if (!ov) return;
+          const fer = Number(ov.false_endorsement_rate || 0);
+          const far = Number(ov.false_abstention_rate || 0);
+          const x = padL + fer * plotW;
+          const y = padT + plotH * (1 - far);
+          const col = PALETTE[mi % PALETTE.length];
+          const lx = fer > 0.72 ? x - 10 : x + 10;
+          const anchor = fer > 0.72 ? "end" : "start";
+          const ly = far > 0.85 ? y + 14 : (far < 0.12 ? y - 10 : y + 4);
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="#070c15" stroke-width="2">
+            <title>${escapeHtml(m.model)}: FER=${(fer*100).toFixed(1)}%, FAR=${(far*100).toFixed(1)}%, AUROC=${fmtNum(ov.abstention_auroc, 3)}</title>
+          </circle>`;
+          svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="#e6eefb" font-size="10.5" font-family="monospace">${escapeHtml(m.model)}</text>`;
+        });
+        svg += "</svg>";
+        document.getElementById("abstentionChartBox").innerHTML = svg;
+        document.getElementById("abstentionLegend").innerHTML =
+          '<span class="legend-item">AUROC = Mann-Whitney U separation of unanswerable vs solvable tasks</span>';
+      }
+
+      function renderParetoChart() {
+        const models = state.evaluatedModels.filter(m => m.overall);
+        const W = 1100, H = 250;
+        const padL = 56, padR = 30, padT = 22, padB = 44;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const lats = models.map(m => Math.max(0.1, Number(m.overall.latency_p50_ms || 0.25)));
+        const minLog = Math.floor(Math.log10(Math.min(0.1, ...lats)));
+        const maxLog = Math.ceil(Math.log10(Math.max(1000, ...lats)));
+        const xScale = v => padL + ((Math.log10(Math.max(0.1, v)) - minLog) / Math.max(1, maxLog - minLog)) * plotW;
+        const yScale = s => padT + plotH * (1 - Math.max(0, Math.min(1, s)));
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Latency-Accuracy Pareto Frontier">`;
+        for (let t = 0; t <= 4; t++) {
+          const sc = t * 0.25;
+          const y = yScale(sc);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e2f4d" stroke-dasharray="3 3"/>`;
+          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#667b9e" font-size="10.5" font-family="monospace">${sc.toFixed(2)}</text>`;
+        }
+        for (let p = minLog; p <= maxLog; p++) {
+          const ms = Math.pow(10, p);
+          const x = xScale(ms);
+          svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#1e2f4d" stroke-dasharray="3 3"/>`;
+          svg += `<text x="${x}" y="${padT + plotH + 17}" text-anchor="middle" fill="#667b9e" font-size="10.5" font-family="monospace">${ms >= 1000 ? (ms/1000)+'s' : ms+'ms'}</text>`;
+        }
+        svg += `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" fill="#93a7c6" font-size="11" font-family="monospace">P50 Latency (ms, log scale) — Faster Left, Cloud/Edge Right →</text>`;
+        svg += `<text x="16" y="${padT + plotH / 2}" text-anchor="middle" fill="#93a7c6" font-size="11" font-family="monospace" transform="rotate(-90 16 ${padT + plotH / 2})">Composite UGE ↑</text>`;
+
+        // Draw Pareto frontier polyline if >= 2 Pareto points
+        const paretoPts = models
+          .filter(m => m.pareto_optimal)
+          .sort((a, b) => Number(a.overall.latency_p50_ms) - Number(b.overall.latency_p50_ms));
+        if (paretoPts.length >= 2) {
+          const ptsStr = paretoPts.map(m => `${xScale(m.overall.latency_p50_ms).toFixed(1)},${yScale(m.overall.composite_score).toFixed(1)}`).join(" ");
+          svg += `<polyline points="${ptsStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>`;
+        }
+
+        models.forEach((m, mi) => {
+          const x = xScale(m.overall.latency_p50_ms);
+          const y = yScale(m.overall.composite_score);
+          const col = PALETTE[mi % PALETTE.length];
+          const ring = m.pareto_optimal ? 'stroke="#38bdf8" stroke-width="3"' : 'stroke="#070c15" stroke-width="1.5"';
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${m.pareto_optimal ? 8 : 6.5}" fill="${col}" ${ring}>
+            <title>${escapeHtml(m.model)}: UGE=${Number(m.overall.composite_score).toFixed(4)}, P50=${Number(m.overall.latency_p50_ms).toFixed(2)}ms, Pareto=${m.pareto_optimal}</title>
+          </circle>`;
+          svg += `<text x="${(x + 11).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#e6eefb" font-size="11" font-family="monospace">${escapeHtml(m.model)} (${Number(m.overall.composite_score).toFixed(3)})</text>`;
+        });
+        svg += "</svg>";
+        document.getElementById("paretoChartBox").innerHTML = svg;
+      }
+
+      function renderSpdx() {
+        const body = document.getElementById("spdxBody");
+        body.innerHTML = EMBEDDED.dataset_audit.map(d => {
+          const badge = d.tier === "GREEN"
+            ? '<span class="badge b-green">GREEN · Commercial-Safe</span>'
+            : (d.tier === "YELLOW"
+              ? '<span class="badge b-yellow">YELLOW · Eval-Only SA</span>'
+              : '<span class="badge b-red">RED · Quarantined BYOD</span>');
+          return `<tr>
+            <td style="font-weight:700">${escapeHtml(d.name)}</td>
+            <td style="font-family:var(--mono)">${escapeHtml(d.pillar)}</td>
+            <td style="font-family:var(--mono)">${escapeHtml(d.spdx)}</td>
+            <td style="text-align:left">${badge}</td>
+            <td style="text-align:left;font-family:var(--mono);font-size:11.5px;color:var(--text-muted)">${escapeHtml(d.source_hub)}</td>
+            <td style="text-align:left;font-family:var(--sans);color:var(--text-muted)">${escapeHtml(d.note)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderAll() {
+        recomputePareto(state.evaluatedModels);
+        renderTable();
+        renderPillarChart();
+        renderAbstentionChart();
+        renderParetoChart();
+      }
+
+      function ingestJsonText(text, filename) {
+        const parsed = JSON.parse(text);
+        let added = 0;
+        const incoming = Array.isArray(parsed.models) ? parsed.models : (parsed.model && parsed.overall ? [parsed] : []);
+        if (!incoming.length) {
+          throw new Error("Unrecognized JSON schema (expected baseline_scores.json or run --out report).");
+        }
+        for (const item of incoming) {
+          if (!item.model || !item.overall) continue;
+          const idx = state.evaluatedModels.findIndex(m => m.model === item.model);
+          if (idx >= 0) state.evaluatedModels[idx] = item;
+          else state.evaluatedModels.push(item);
+          added += 1;
+        }
+        document.getElementById("uploadStatus").textContent = `Loaded ${added} model report(s) from ${filename}`;
+        renderAll();
+      }
+
+      // Event bindings
+      document.getElementById("pillarTabs").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-pillar]");
+        if (!btn) return;
+        state.pillar = btn.dataset.pillar;
+        document.querySelectorAll("#pillarTabs .tab").forEach(t => t.classList.toggle("active", t === btn));
+        renderTable();
+      });
+
+      document.getElementById("tierFilter").addEventListener("change", e => {
+        state.tier = e.target.value;
+        renderTable();
+      });
+      document.getElementById("showPending").addEventListener("change", e => {
+        state.showPending = e.target.checked;
+        renderTable();
+      });
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      document.querySelectorAll("#leaderboardTable thead th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (k === "rank") return;
+          if (state.sortKey === k) {
+            state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+          } else {
+            state.sortKey = k;
+            state.sortDir = (k === "false_endorsement_rate" || k === "false_abstention_rate" || k === "latency_p50_ms" || k === "estimated_cost_usd_per_1k") ? "asc" : "desc";
+          }
+          renderTable();
+        });
+      });
+
+      document.getElementById("jsonUpload").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { ingestJsonText(reader.result, file.name); }
+          catch (err) { document.getElementById("uploadStatus").textContent = "Error: " + err.message; }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      const dz = document.getElementById("dropZone");
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { ingestJsonText(reader.result, file.name); }
+          catch (err) { document.getElementById("uploadStatus").textContent = "Error: " + err.message; }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state.evaluatedModels = JSON.parse(JSON.stringify(EMBEDDED.models));
+        document.getElementById("uploadStatus").textContent = "Reset to verified baseline snapshot.";
+        renderAll();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const cols = ["model","provider","deployment_tier","composite_score","answerable_accuracy","abstention_auroc","false_endorsement_rate","false_abstention_rate","citation_f1","geo_acc_10km","bbox_f1","latency_p50_ms","estimated_cost_usd_per_1k","pareto_optimal"];
+        const lines = [cols.join(",")];
+        for (const r of state.evaluatedModels) {
+          const m = getMetrics(r, state.pillar) || {};
+          lines.push([
+            r.model, r.provider, r.deployment_tier, m.composite_score, m.answerable_accuracy,
+            m.abstention_auroc, m.false_endorsement_rate, m.false_abstention_rate,
+            m.citation_f1, m.geo_acc_10km, m.bbox_f1, m.latency_p50_ms,
+            r.estimated_cost_usd_per_1k, r.pareto_optimal
+          ].join(","));
+        }
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "uge_v1_leaderboard_" + state.pillar.toLowerCase() + ".csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      renderSpdx();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
